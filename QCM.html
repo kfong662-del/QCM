@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML Multiple Choice Quiz (QCM)</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f0f4ff 0%, #e6eeff 100%);
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --hover-bg: #f8fafc;
+      --selected-bg: #eef2ff;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --incorrect-bg: #fee2e2;
+      --incorrect-border: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2.5rem 1rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .question-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .question-card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+    }
+
+    .question-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 1.15rem;
+      color: var(--text-main);
+    }
+
+    .question-number {
+      display: inline-block;
+      background: var(--selected-bg);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      margin-right: 0.5rem;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.98rem;
+    }
+
+    .option-label:hover {
+      background-color: var(--hover-bg);
+      border-color: #cbd5e1;
+    }
+
+    .option-label:has(input:checked) {
+      background-color: var(--selected-bg);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--primary);
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-right: 0.85rem;
+      cursor: pointer;
+    }
+
+    .option-label.correct {
+      background-color: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #14532d;
+    }
+
+    .option-label.incorrect {
+      background-color: var(--incorrect-bg);
+      border-color: var(--incorrect-border);
+      color: #7f1d1d;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      background: rgba(0, 0, 0, 0.05);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.95rem 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-submit {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--hover-bg);
+    }
+
+    #result {
+      display: none;
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: var(--card-bg);
+      border-radius: 12px;
+      border-left: 6px solid var(--primary);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07);
+      text-align: center;
+    }
+
+    #result.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    #result h2 {
+      font-size: 1.4rem;
+      margin-bottom: 0.25rem;
+    }
+
+    #result p {
+      color: var(--text-muted);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>HTML Knowledge Quiz</h1>
+      <p>Test your understanding of semantic elements, forms, and attributes.</p>
+    </header>
+
+    <form id="qcm-form">
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q1</span>
+          Which HTML element is best suited for self-contained content such as a blog post?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q1" value="a" /> <code>&lt;article&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q1" value="b" /> <code>&lt;section&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q1" value="c" /> <code>&lt;aside&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q1" value="d" /> <code>&lt;div&gt;</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q2</span>
+          Which declaration triggers standards mode in modern HTML5 browsers?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q2" value="a" /> <code>&lt;!DOCTYPE html&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q2" value="b" /> <code>&lt;!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 5.0//EN"&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q2" value="c" /> <code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q2" value="d" /> <code>&lt;html doctype="html5"&gt;</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q3</span>
+          How do you explicitly associate a <code>&lt;label&gt;</code> with an <code>&lt;input id="email"&gt;</code>?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q3" value="a" /> Set <code>for="email"</code> on <code>&lt;label&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q3" value="b" /> Set <code>name="email"</code> on <code>&lt;label&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q3" value="c" /> Set <code>label="email"</code> on <code>&lt;input&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q3" value="d" /> Set <code>aria-labelledby="email"</code> on <code>&lt;label&gt;</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q4</span>
+          Which attribute prevents form submission when an <code>&lt;input&gt;</code> is left empty?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q4" value="a" /> <code>required</code></label>
+          <label class="option-label"><input type="radio" name="q4" value="b" /> <code>readonly</code></label>
+          <label class="option-label"><input type="radio" name="q4" value="c" /> <code>disabled</code></label>
+          <label class="option-label"><input type="radio" name="q4" value="d" /> <code>placeholder</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q5</span>
+          What is the primary purpose of the <code>alt</code> attribute on an <code>&lt;img&gt;</code> element?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q5" value="a" /> Provide alternative text when the image cannot be viewed</label>
+          <label class="option-label"><input type="radio" name="q5" value="b" /> Display a hover tooltip in all desktop browsers</label>
+          <label class="option-label"><input type="radio" name="q5" value="c" /> Define a secondary fallback image file path</label>
+          <label class="option-label"><input type="radio" name="q5" value="d" /> Scale the image to match its container width</label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q6</span>
+          Which <code>&lt;script&gt;</code> attribute downloads in parallel and executes after HTML parsing in order?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q6" value="a" /> <code>defer</code></label>
+          <label class="option-label"><input type="radio" name="q6" value="b" /> <code>async</code></label>
+          <label class="option-label"><input type="radio" name="q6" value="c" /> <code>nomodule</code></label>
+          <label class="option-label"><input type="radio" name="q6" value="d" /> <code>crossorigin</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q7</span>
+          Which HTML element provides a caption for a <code>&lt;figure&gt;</code> element?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q7" value="a" /> <code>&lt;figcaption&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q7" value="b" /> <code>&lt;caption&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q7" value="c" /> <code>&lt;legend&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q7" value="d" /> <code>&lt;summary&gt;</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q8</span>
+          Which attribute on an <code>&lt;a&gt;</code> element opens the linked document in a new browsing context or tab?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q8" value="a" /> <code>target="_blank"</code></label>
+          <label class="option-label"><input type="radio" name="q8" value="b" /> <code>rel="_blank"</code></label>
+          <label class="option-label"><input type="radio" name="q8" value="c" /> <code>href="_blank"</code></label>
+          <label class="option-label"><input type="radio" name="q8" value="d" /> <code>download="_blank"</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q9</span>
+          Which element groups header rows (<code>&lt;th&gt;</code>) in an HTML <code>&lt;table&gt;</code>?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q9" value="a" /> <code>&lt;thead&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q9" value="b" /> <code>&lt;tbody&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q9" value="c" /> <code>&lt;tfoot&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q9" value="d" /> <code>&lt;colgroup&gt;</code></label>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div class="question-title">
+          <span class="question-number">Q10</span>
+          How do you embed custom non-visual data on an HTML element?
+        </div>
+        <div class="options-list">
+          <label class="option-label"><input type="radio" name="q10" value="a" /> Prefix attribute names with <code>data-</code></label>
+          <label class="option-label"><input type="radio" name="q10" value="b" /> Prefix attribute names with <code>custom-</code></label>
+          <label class="option-label"><input type="radio" name="q10" value="c" /> Store JSON inside <code>&lt;meta name="data"&gt;</code></label>
+          <label class="option-label"><input type="radio" name="q10" value="d" /> Use <code>aria-data</code> attributes on the element</label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-submit">Submit Answers</button>
+        <button type="reset" class="btn-reset">Reset</button>
+      </div>
+    </form>
+
+    <div id="result" aria-live="polite"></div>
+  </div>
+
+  <script>
+    const answerKey = {
+      q1: "a", q2: "a", q3: "a", q4: "a", q5: "a",
+      q6: "a", q7: "a", q8: "a", q9: "a", q10: "a"
+    };
+
+    const form = document.getElementById("qcm-form");
+    const resultDiv = document.getElementById("result");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      let score = 0;
+      const total = Object.keys(answerKey).length;
+      const formData = new FormData(form);
+
+      // Clear previous highlights
+      document.querySelectorAll(".option-label").forEach(label => {
+        label.classList.remove("correct", "incorrect");
+      });
+
+      for (const [question, correctAnswer] of Object.entries(answerKey)) {
+        const userChoice = formData.get(question);
+        const correctInput = form.querySelector(`input[name="${question}"][value="${correctAnswer}"]`);
+        
+        if (correctInput) {
+          correctInput.closest(".option-label").classList.add("correct");
+        }
+
+        if (userChoice === correctAnswer) {
+          score++;
+        } else if (userChoice) {
+          const wrongInput = form.querySelector(`input[name="${question}"][value="${userChoice}"]`);
+          if (wrongInput) {
+            wrongInput.closest(".option-label").classList.add("incorrect");
+          }
+        }
+      }
+
+      const percentage = Math.round((score / total) * 100);
+      resultDiv.innerHTML = `
+        <h2>You scored ${score} / ${total} (${percentage}%)</h2>
+        <p>${score === total ? "Perfect score! Great job." : "Review the highlighted answers above."}</p>
+      `;
+      resultDiv.classList.add("visible");
+      resultDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    form.addEventListener("reset", function () {
+      document.querySelectorAll(".option-label").forEach(label => {
+        label.classList.remove("correct", "incorrect");
+      });
+      resultDiv.classList.remove("visible");
+    });
+  </script>
+</body>
+</html>
